@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cachly"
+version = "0.1.0b1"
+description = "Official Python SDK for cachly.dev – Managed Valkey/Redis cache with semantic AI caching"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["redis", "valkey", "cache", "cachly", "semantic-cache", "llm", "dsgvo", "eu"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+    "redis>=5.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "fakeredis>=2.21",
+    "numpy>=1.26",
+    "datamodel-code-generator>=0.25",
+    "pydantic>=2.0",
+]
+
+[project.urls]
+Homepage = "https://cachly.dev"
+Documentation = "https://docs.cachly.dev"
+Repository = "https://github.com/cachly-dev/sdk-python"
+"Bug Tracker" = "https://github.com/cachly-dev/sdk-python/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cachly"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
