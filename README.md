@@ -1,7 +1,14 @@
 # cachly Python SDK
 
-Official Python SDK for [cachly.dev](https://cachly.dev) –
-Managed Valkey/Redis cache. **DSGVO-compliant · German servers · 30s provisioning.**
+> Official Python SDK for [cachly.dev](https://cachly.dev) —  
+> Managed Valkey/Redis cache built for AI apps. **GDPR-compliant · German servers · Live in 30 seconds.**
+
+[![PyPI](https://img.shields.io/pypi/v/cachly?color=blue&logo=pypi)](https://pypi.org/project/cachly/)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue?logo=python)](https://pypi.org/project/cachly/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../../LICENSE)
+[![GDPR: EU-only](https://img.shields.io/badge/GDPR-EU%20only-green)](https://cachly.dev/legal)
+
+---
 
 ## Installation
 
@@ -13,6 +20,8 @@ uv add cachly
 
 > Requires Python 3.10+. Uses `redis-py` and `numpy` (for semantic cache).
 
+---
+
 ## Quick Start
 
 ```python
@@ -23,9 +32,9 @@ cache = CachlyClient(url=os.environ["CACHLY_URL"])
 
 # Set / Get
 cache.set("user:42", {"name": "Alice"}, ttl=300)
-user = cache.get("user:42")          # returns dict or None
+user = cache.get("user:42")           # returns dict or None
 
-# Get-or-set pattern
+# Get-or-Set pattern
 report = cache.get_or_set("report:monthly", lambda: db.run_expensive_report(), ttl=3600)
 
 # Atomic counter
@@ -33,6 +42,10 @@ views = cache.incr("page:views")
 
 cache.close()
 ```
+
+Create your free instance at **[cachly.dev](https://cachly.dev)** — no credit card required.
+
+---
 
 ## Async Usage
 
@@ -48,7 +61,11 @@ async def main():
     await cache.close()
 ```
 
-## Semantic AI Cache (Speed / Business tiers)
+---
+
+## Semantic AI Cache
+
+Cache LLM responses **by meaning**, not exact text. The same prompt phrased differently returns the cached answer — cutting OpenAI costs by up to 60 %.
 
 ```python
 from cachly import SemanticOptions
@@ -65,31 +82,14 @@ result = cache.semantic.get_or_set(
     options=SemanticOptions(similarity_threshold=0.92, ttl_seconds=3600),
 )
 
-print("⚡ hit" if result.hit else "🔄 miss", result.value)
+print("hit" if result.hit else "miss", result.value)
 ```
 
-## Django / FastAPI Integration
+---
 
-```python
-# FastAPI
-from fastapi import FastAPI
-from cachly import CachlyClient
+## Batch API — Multiple Ops in One Round-Trip
 
-app = FastAPI()
-cache = CachlyClient(url=os.environ["CACHLY_URL"])
-
-@app.on_event("shutdown")
-async def shutdown():
-    cache.close()
-
-@app.get("/data/{key}")
-async def get_data(key: str):
-    return cache.get_or_set(key, lambda: fetch_from_db(key), ttl=60)
-```
-
-## Batch API – mehrere Ops in einem Round-Trip
-
-Bündelt GET/SET/DEL/EXISTS/TTL-Operationen in **einem** HTTP-Request (oder Redis-Pipeline).
+Bundle GET/SET/DEL/EXISTS/TTL operations into **one** HTTP request (or Redis pipeline).
 
 ```python
 from cachly import CachlyClient, BatchOp
@@ -110,10 +110,180 @@ user    = result[0]   # str | None
 config  = result[1]   # str | None
 ok      = result[2]   # bool
 present = result[3]   # bool
-secs    = result[4]   # int (-1 = kein TTL, -2 = Key fehlt)
+secs    = result[4]   # int (-1 = no TTL, -2 = key missing)
 ```
 
-Ohne `batch_url` fällt die Methode automatisch auf eine **Redis-Pipeline** zurück (ein TCP-Round-Trip).
+Without `batch_url` the method falls back automatically to a **Redis pipeline** (one TCP round-trip).
+
+---
+
+## Django / FastAPI Integration
+
+```python
+# FastAPI
+from fastapi import FastAPI
+from cachly import CachlyClient
+
+app = FastAPI()
+cache = CachlyClient(url=os.environ["CACHLY_URL"])
+
+@app.on_event("shutdown")
+async def shutdown():
+    cache.close()
+
+@app.get("/data/{key}")
+async def get_data(key: str):
+    return cache.get_or_set(key, lambda: fetch_from_db(key), ttl=60)
+```
+
+---
+
+## AI Dev Brain — Persistent Memory for Your Coding Assistant
+
+cachly ships a **30-tool MCP server** that gives Claude Code, Cursor, GitHub Copilot, and Windsurf a persistent memory across sessions — so they never forget your architecture, lessons learned, or last session context.
+
+```bash
+# One-time setup
+npx @cachly-dev/init
+```
+
+Or configure manually in your editor (`~/.vscode/mcp.json` / `.cursor/mcp.json`):
+
+```json
+{
+  "servers": {
+    "cachly": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@cachly-dev/mcp-server"],
+      "env": { "CACHLY_JWT": "your-jwt-token" }
+    }
+  }
+}
+```
+
+Add to your AI assistant instructions (e.g. `.github/copilot-instructions.md`):
+
+```markdown
+## cachly AI Brain
+
+At the START of every session:
+session_start(instance_id = "your-instance-id", focus = "what you're working on today")
+
+At the END of every session:
+session_end(instance_id = "your-instance-id", summary = "...", files_changed = [...])
+
+After any bug fix or deploy:
+learn_from_attempts(instance_id = "your-instance-id", topic = "category:keyword",
+  outcome = "success", what_worked = "...", what_failed = "...", severity = "major")
+```
+
+`session_start` returns a full briefing in **one call**: last session summary, relevant lessons, open failures, brain health. 60 % fewer file reads, instant context, zero re-discovery.
+
+→ Full docs: [cachly.dev/docs/ai-memory](https://cachly.dev/docs/ai-memory)
+
+---
+
+## LLM Response Caching Proxy
+
+Use cachly as a **drop-in caching proxy** for OpenAI or Anthropic — no SDK changes needed:
+
+```bash
+# Instead of https://api.openai.com — use your cachly proxy URL:
+OPENAI_BASE_URL=https://api.cachly.dev/v1/llm-proxy/YOUR_TOKEN/openai
+
+# Anthropic:
+ANTHROPIC_BASE_URL=https://api.cachly.dev/v1/llm-proxy/YOUR_TOKEN/anthropic
+```
+
+Identical requests are served from cache with `X-Cachly-Cache: HIT`. Check savings via `GET /v1/llm-proxy/YOUR_TOKEN/stats`.
+
+---
+
+## Agent Workflow Persistence
+
+Checkpoint agent workflow state so agents can resume from the last completed step on crash:
+
+```python
+import httpx
+
+base = f"https://api.cachly.dev/v1/workflow/{token}"
+
+# Save a checkpoint after each workflow step
+httpx.post(f"{base}/checkpoints", json={
+    "run_id":     "my-run-123",
+    "step_index": 0,
+    "step_name":  "research",
+    "agent_name": "researcher",
+    "status":     "completed",
+    "state":      json.dumps({"topic": "AI caching", "results": []}),
+})
+
+# Resume: get the latest checkpoint for a run
+checkpoint = httpx.get(f"{base}/runs/my-run-123/latest").json()
+# → {"step_index": 2, "step_name": "write", "state": "...", "status": "completed"}
+```
+
+---
+
+## Connection Pooling & Keep-Alive
+
+```python
+from cachly import CachlyClient, CachlyConfig, PoolConfig
+
+cache = CachlyClient(config=CachlyConfig(
+    url=os.environ["CACHLY_URL"],
+    pool=PoolConfig(
+        keep_alive_s=30,          # PING every 30s (prevents firewall idle-disconnect)
+        max_retries=10,           # reconnect retries with exponential backoff
+        base_retry_delay_s=0.1,   # first retry delay
+        max_retry_delay_s=10,     # retry delay cap
+        idle_timeout_s=300,       # auto-disconnect after 5 min idle (0 = disabled)
+        on_error=lambda e: print(f"cachly error: {e}"),
+        on_reconnect=lambda: print("cachly reconnected"),
+    ),
+))
+```
+
+---
+
+## Retry with Exponential Backoff
+
+Every command is automatically retried on transient errors (ConnectionError, TimeoutError, BusyLoadingError, …) using AWS-style full-jitter backoff:
+
+```python
+from cachly import CachlyClient, RetryConfig
+
+cache = CachlyClient(
+    url=os.environ["CACHLY_URL"],
+    retry=RetryConfig(
+        max_retries=3,       # retry up to 3× (default)
+        base_delay_s=0.05,   # first retry after ~50ms
+        max_delay_s=2.0,     # cap at 2s
+    ),
+)
+```
+
+Disable retries with `RetryConfig(max_retries=0)`.
+
+---
+
+## OpenTelemetry Tracing
+
+```python
+from opentelemetry import trace
+
+cache = CachlyClient(
+    url=os.environ["CACHLY_URL"],
+    otel_tracer=trace.get_tracer("my-app"),
+)
+
+# Every get/set/delete/incr produces OTEL spans:
+#   span: "cache.get"  attributes: { cache.key: "user:42" }
+#   span: "cache.set"  attributes: { cache.key: "user:42", cache.ttl: 300 }
+```
+
+---
 
 ## API Reference
 
@@ -127,71 +297,12 @@ Ohne `batch_url` fällt die Methode automatisch auf eine **Redis-Pipeline** zur�
 | `expire(key, seconds)` | Update TTL |
 | `incr(key) → int` | Atomic increment |
 | `get_or_set(key, fn, ttl=None)` | Get-or-set pattern |
-| `batch(ops) → BatchResult` | Bulk-Ops in einem Round-Trip |
+| `batch(ops) → BatchResult` | Bulk ops in one round-trip |
 | `semantic` | `SemanticCache` for AI workloads |
 | `raw` | Direct `redis.Redis` access |
-| `close()` | Close connection pool + stop keep-alive |
+| `close()` | Close connection pool and stop keep-alive |
 
-## Connection Pooling & Keep-Alive
-
-Fine-tune connection behaviour for high-throughput apps:
-
-```python
-from cachly import CachlyClient, CachlyConfig, PoolConfig
-
-cache = CachlyClient(config=CachlyConfig(
-    url=os.environ["CACHLY_URL"],
-    pool=PoolConfig(
-        keep_alive_s=30,         # PING every 30s (prevents firewall idle-disconnect)
-        max_retries=10,          # reconnect retries with exponential backoff
-        base_retry_delay_s=0.1,  # first retry delay
-        max_retry_delay_s=10,    # retry delay cap
-        idle_timeout_s=300,      # auto-disconnect after 5min idle (0 = disabled)
-        on_error=lambda e: print(f"cachly error: {e}"),
-        on_reconnect=lambda: print("cachly reconnected"),
-    ),
-))
-```
-
-## LLM Response Caching Proxy
-
-Use cachly as a **drop-in caching proxy** for OpenAI or Anthropic — no SDK changes
-needed. Just swap the base URL:
-
-```bash
-# Instead of https://api.openai.com → use your cachly proxy URL:
-OPENAI_BASE_URL=https://api.cachly.dev/v1/llm-proxy/YOUR_TOKEN/openai
-
-# Anthropic:
-ANTHROPIC_BASE_URL=https://api.cachly.dev/v1/llm-proxy/YOUR_TOKEN/anthropic
-```
-
-Identical requests are served from cache with `X-Cachly-Cache: HIT` header.
-Check savings via `GET /v1/llm-proxy/YOUR_TOKEN/stats`.
-
-## Agent Workflow Persistence
-
-Checkpoint agent workflow state so agents can resume from the last step on crash:
-
-```python
-import httpx
-
-base = f"https://api.cachly.dev/v1/workflow/{token}"
-
-# Save a checkpoint after each workflow step
-httpx.post(f"{base}/checkpoints", json={
-    "run_id": "my-run-123",
-    "step_index": 0,
-    "step_name": "research",
-    "agent_name": "researcher",
-    "status": "completed",
-    "state": json.dumps({"topic": "AI caching", "results": [...]}),
-})
-
-# Resume: get the latest checkpoint for a run
-checkpoint = httpx.get(f"{base}/runs/my-run-123/latest").json()
-# → {"step_index": 2, "step_name": "write", "state": "...", "status": "completed"}
-```
+---
 
 ## Environment Variables
 
@@ -200,47 +311,15 @@ CACHLY_URL=redis://:your-password@my-app.cachly.dev:30101
 CACHLY_BATCH_URL=https://api.cachly.dev/v1/cache/YOUR_TOKEN   # optional
 ```
 
-## Retry with Exponential Backoff
+---
 
-Every cache command is automatically retried on transient errors (ConnectionError,
-TimeoutError, BusyLoadingError, etc.) using AWS-style full-jitter exponential backoff:
+## Links
 
-```python
-from cachly import CachlyClient, RetryConfig
+- 📖 [cachly.dev docs](https://cachly.dev/docs)
+- 🧠 [AI Memory / MCP Server](https://cachly.dev/docs/ai-memory)
+- 🐛 [Issues](https://github.com/cachly-dev/sdk-python/issues)
+- 📦 [PyPI](https://pypi.org/project/cachly/)
 
-cache = CachlyClient(
-    url=os.environ["CACHLY_URL"],
-    retry=RetryConfig(
-        max_retries=3,        # retry up to 3× (default)
-        base_delay_s=0.05,    # first retry after ~50ms
-        max_delay_s=2.0,      # cap at 2s
-    ),
-)
-```
-
-Disable retries with `RetryConfig(max_retries=0)`.
-
-## OpenTelemetry Tracing
-
-Pass an OpenTelemetry Tracer to auto-instrument every cache operation with spans:
-
-```python
-from opentelemetry import trace
-
-tracer = trace.get_tracer("my-app")
-cache = CachlyClient(
-    url=os.environ["CACHLY_URL"],
-    otel_tracer=tracer,
-)
-
-# Every get/set/delete/incr now produces OTEL spans:
-#   span: "cache.get"  attributes: { cache.key: "user:42" }
-#   span: "cache.set"  attributes: { cache.key: "user:42", cache.ttl: 300 }
-```
-
-Spans include `error.type` and `error.message` attributes on failure.
-
-## License
+---
 
 MIT © [cachly.dev](https://cachly.dev)
-
