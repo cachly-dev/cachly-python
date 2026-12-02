@@ -5,11 +5,11 @@ build-backend = "hatchling.build"
 [project]
 name = "cachly"
 version = "0.1.0b1"
-description = "Official Python SDK for cachly.dev – Managed Valkey/Redis cache with semantic AI caching"
+description = "Community-maintained Python client for the cachly cache API. cachly is shared team memory for AI coding tools: https://cachly.dev"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
-keywords = ["redis", "valkey", "cache", "cachly", "semantic-cache", "llm", "dsgvo", "eu"]
+keywords = ["cachly", "cache", "sdk", "client", "redis-client", "llm"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
