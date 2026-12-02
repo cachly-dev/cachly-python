@@ -1,7 +1,15 @@
 # cachly Python SDK
 
-> Official Python SDK for [cachly.dev](https://cachly.dev) —  
-> Managed Valkey/Redis cache built for AI apps. **GDPR-compliant · German servers · Live in 30 seconds.**
+> **cachly today:** cachly is a shared team memory for AI coding tools, connected over MCP. "Explain it once. Every AI knows it." It works with Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, Zed, Codex CLI, Gemini CLI, Google Antigravity, Grok Build and JetBrains IDEs, and there is an Obsidian plugin. Set it up with:
+>
+> ```bash
+> npx @cachly-dev/mcp-server@latest autopilot
+> ```
+>
+> More at [cachly.dev](https://cachly.dev/?utm_source=github&utm_medium=repo&utm_campaign=cachly-python).
+>
+> **This repository:** a community-maintained Python client. It talks to a cachly cache instance through redis-py (get, set, delete, counters, batch calls), offers a semantic cache for LLM answers and documents an LLM response caching proxy. The shared team memory itself is set up through the command above, not through this client.
+> By default, no generative AI model reads or rewrites your lessons. A small ranking model in the EU only scores them.
 
 [![PyPI](https://img.shields.io/pypi/v/cachly?color=blue&logo=pypi)](https://pypi.org/project/cachly/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue?logo=python)](https://pypi.org/project/cachly/)
@@ -140,11 +148,10 @@ async def get_data(key: str):
 
 ## AI Dev Brain — Persistent Memory for Your Coding Assistant
 
-cachly ships a **30-tool MCP server** that gives Claude Code, Cursor, GitHub Copilot, and Windsurf a persistent memory across sessions — so they never forget your architecture, lessons learned, or last session context.
+cachly connects AI coding tools such as Claude Code, Cursor, GitHub Copilot and Windsurf to one shared team memory over MCP — so they never forget your architecture, lessons learned, or last session context.
 
 ```bash
-# One-time setup
-npx @cachly-dev/init
+npx @cachly-dev/mcp-server@latest autopilot
 ```
 
 Or configure manually in your editor (`~/.vscode/mcp.json` / `.cursor/mcp.json`):
@@ -178,7 +185,7 @@ learn_from_attempts(instance_id = "your-instance-id", topic = "category:keyword"
   outcome = "success", what_worked = "...", what_failed = "...", severity = "major")
 ```
 
-`session_start` returns a full briefing in **one call**: last session summary, relevant lessons, open failures, brain health. 60 % fewer file reads, instant context, zero re-discovery.
+`session_start` returns a full briefing in **one call**: last session summary, relevant lessons, open failures, brain health.
 
 → Full docs: [cachly.dev/docs/ai-memory](https://cachly.dev/docs/ai-memory)
 
